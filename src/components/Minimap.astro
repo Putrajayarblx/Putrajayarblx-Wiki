@@ -835,6 +835,7 @@ const payload = JSON.stringify({
   const filterToggle = root?.querySelector<HTMLButtonElement>('[data-filter-toggle]');
   const filterToggleLabel = root?.querySelector<HTMLElement>('[data-filter-toggle-label]');
   const toolsToggle = root?.querySelector<HTMLButtonElement>('[data-tools-toggle]');
+  const toolsPanel = root?.querySelector<HTMLElement>('.pw-measure__tools');
 
   const drawPanel = root?.querySelector<HTMLElement>('[data-draw-panel]');
   const drawTitle = root?.querySelector<HTMLElement>('[data-draw-title]');
@@ -1206,7 +1207,7 @@ const payload = JSON.stringify({
 
       const canvasRect = canvas.getBoundingClientRect();
       const blocked: Rect[] = [];
-      for (const el of [searchBox, filters]) {
+      for (const el of [searchBox, filters, toolsPanel]) {
         if (!el) continue;
         const r = el.getBoundingClientRect();
         blocked.push({
