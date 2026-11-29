@@ -367,14 +367,8 @@ const drawColours = [
 
 const localizedPois = pois.map((poi) => {
   const typeLabel = typeLabels[locale][poi.t] ?? poi.catLabel;
-  let label = poi.label;
-  if (locale !== 'en' && !poi.n?.trim()) {
-    const number = poi.label.match(/(\d+)$/)?.[0];
-    label = number ? `${typeLabel} ${number}` : typeLabel;
-  }
   return {
     ...poi,
-    label,
     catLabel: typeLabel,
     iconFile: iconFiles[poi.t] ?? 'generic',
   };
@@ -1031,6 +1025,7 @@ const payload = JSON.stringify({
     const markerById = new Map<string, L.Marker>();
     const poiById = new Map(data.pois.map((poi) => [poi.id, poi]));
     const labelWidths = new Map<string, number>();
+    const labelHeights = new Map<string, number>();
     let visiblePois: Poi[] = [];
     let activeId: string | null = null;
     let query = '';
@@ -1095,7 +1090,7 @@ const payload = JSON.stringify({
           </div>
           <div class="pw-poi-card__body">
             <span class="pw-poi-card__kind">${esc(poi.catLabel)}</span>
-            <h3>${esc(poi.label)}</h3>
+            <h3>${esc(poi.label || poi.catLabel)}</h3>
             <p class="pw-poi-card__coords">X ${poi.x.toFixed(1)} · Z ${poi.z.toFixed(1)}</p>
             <div class="pw-poi-card__actions">
               <button type="button" class="pw-poi-card__btn" data-copy-poi="${poi.id}">
@@ -1124,7 +1119,7 @@ const payload = JSON.stringify({
       const marker = L.marker([-poi.z, poi.x], {
         icon: L.divIcon({
           className: 'pw-poi',
-          html: `${iconMarkup(poi)}<span class="pw-poi__label" style="color:${esc(poi.textColor || '#FFFFFF')}">${esc(poi.label)}</span>`,
+          html: `${iconMarkup(poi)}${poi.label ? `<span class="pw-poi__label" style="color:${esc(poi.textColor || '#FFFFFF')}">${esc(poi.label)}</span>` : ''}`,
           iconSize: [30, 30],
           iconAnchor: [15, 15],
           popupAnchor: [0, -18],
@@ -1161,28 +1156,31 @@ const payload = JSON.stringify({
     const measureLabels = () => {
       for (const [id, marker] of markerById) {
         const label = marker.getElement()?.querySelector<HTMLElement>('.pw-poi__label');
-        if (label) labelWidths.set(id, Math.ceil(label.offsetWidth));
+        if (label) {
+          labelWidths.set(id, Math.ceil(label.offsetWidth));
+          labelHeights.set(id, Math.ceil(label.offsetHeight));
+        }
       }
     };
 
     const overlaps = (a: Rect, b: Rect) =>
       a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-    const labelRect = (side: Side, cx: number, cy: number, width: number): Rect => {
+    const labelRect = (side: Side, cx: number, cy: number, width: number, height: number): Rect => {
       if (side === 'right') {
         return {
           left: cx + ICON_HALF + LABEL_GAP,
-          top: cy - LABEL_H / 2 - PAD_Y,
+          top: cy - height / 2 - PAD_Y,
           right: cx + ICON_HALF + LABEL_GAP + width + PAD_X,
-          bottom: cy + LABEL_H / 2 + PAD_Y,
+          bottom: cy + height / 2 + PAD_Y,
         };
       }
       if (side === 'left') {
         return {
           left: cx - ICON_HALF - LABEL_GAP - width - PAD_X,
-          top: cy - LABEL_H / 2 - PAD_Y,
+          top: cy - height / 2 - PAD_Y,
           right: cx - ICON_HALF - LABEL_GAP,
-          bottom: cy + LABEL_H / 2 + PAD_Y,
+          bottom: cy + height / 2 + PAD_Y,
         };
       }
       if (side === 'bottom') {
@@ -1190,12 +1188,12 @@ const payload = JSON.stringify({
           left: cx - width / 2 - PAD_X,
           top: cy + ICON_HALF + LABEL_GAP,
           right: cx + width / 2 + PAD_X,
-          bottom: cy + ICON_HALF + LABEL_GAP + LABEL_H + PAD_Y * 2,
+          bottom: cy + ICON_HALF + LABEL_GAP + height + PAD_Y * 2,
         };
       }
       return {
         left: cx - width / 2 - PAD_X,
-        top: cy - ICON_HALF - LABEL_GAP - LABEL_H - PAD_Y * 2,
+        top: cy - ICON_HALF - LABEL_GAP - height - PAD_Y * 2,
         right: cx + width / 2 + PAD_X,
         bottom: cy - ICON_HALF - LABEL_GAP,
       };
@@ -1247,11 +1245,12 @@ const payload = JSON.stringify({
       const placed: Rect[] = [];
       for (const entry of entries) {
         const labelWidth = labelWidths.get(entry.poi.id) ?? 0;
+        const labelHeight = labelHeights.get(entry.poi.id) ?? LABEL_H;
         let chosen: Side | null = null;
 
         if (labelWidth > 0) {
           for (const side of SIDES) {
-            const rect = labelRect(side, entry.cx, entry.cy, labelWidth);
+            const rect = labelRect(side, entry.cx, entry.cy, labelWidth, labelHeight);
             if (rect.left < 0 || rect.top < 0 || rect.right > width || rect.bottom > height) continue;
             if (blocked.some((b) => overlaps(rect, b))) continue;
             if (icons.some((i) => overlaps(rect, i))) continue;
@@ -1295,7 +1294,7 @@ const payload = JSON.stringify({
         markerLayer.addLayer(marker);
         const el = marker.getElement();
         if (el) {
-          el.setAttribute('aria-label', poi.label);
+          el.setAttribute('aria-label', poi.label || poi.catLabel);
           el.setAttribute('role', 'button');
         }
       }
@@ -2304,7 +2303,7 @@ const payload = JSON.stringify({
               <input type="checkbox" data-download-id="${poi.id}"${selectedPlaceIds.has(poi.id) ? ' checked' : ''} />
               ${placeIconMarkup(poi)}
               <span class="pw-download__place-text">
-                <strong>${esc(poi.label)}</strong>
+                <strong>${esc(poi.label || poi.catLabel)}</strong>
                 <small>${esc(poi.catLabel)}</small>
               </span>
             </label>
@@ -2526,7 +2525,7 @@ const payload = JSON.stringify({
       ctx.font = font;
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = Math.max(2, 2.2 * scale);
+      ctx.lineWidth = Math.max(2.5, 2.8 * scale);
 
       type Rect = { left: number; top: number; right: number; bottom: number };
       const overlaps = (a: Rect, b: Rect) =>
@@ -2573,8 +2572,24 @@ const payload = JSON.stringify({
 
       for (const point of ordered) {
         const text = point.poi.label;
-        const rectWidth = ctx.measureText(text).width + padX * 2;
-        const rectHeight = labelHeight + padY * 2;
+        if (!text) continue;
+        const maxTextWidth = 190 * scale;
+        const words = text.split(/\s+/);
+        const lines: string[] = [];
+        let line = '';
+        for (const word of words) {
+          const next = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(next).width > maxTextWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = next;
+          }
+        }
+        if (line) lines.push(line);
+        const rectWidth =
+          Math.max(...lines.map((labelLine) => ctx.measureText(labelLine).width)) + padX * 2;
+        const rectHeight = lines.length * labelHeight + padY * 2;
         let rect: Rect | null = null;
         let side: (typeof sides)[number] = 'right';
 
@@ -2622,12 +2637,15 @@ const payload = JSON.stringify({
           textX = point.x;
           textAlign = 'center';
         }
-        const textY = (rect.top + rect.bottom) / 2;
+        const textY = rect.top + padY + labelHeight / 2;
         ctx.textAlign = textAlign;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.68)';
-        ctx.strokeText(text, textX, textY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
         ctx.fillStyle = point.poi.textColor || '#FFFFFF';
-        ctx.fillText(text, textX, textY);
+        for (let i = 0; i < lines.length; i++) {
+          const lineY = textY + i * labelHeight;
+          ctx.strokeText(lines[i], textX, lineY);
+          ctx.fillText(lines[i], textX, lineY);
+        }
       }
 
       ctx.restore();
@@ -3326,22 +3344,25 @@ const payload = JSON.stringify({
   .pw-poi__label {
     position: absolute;
     z-index: 1;
-    height: 18px;
-    line-height: 18px;
+    max-width: 12rem;
+    height: auto;
     color: #fff;
     font-family: var(--sl-font);
     font-size: 12px;
     font-weight: 700;
+    line-height: 16px;
     letter-spacing: 0.01em;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
     visibility: hidden;
     text-shadow:
-      -1px -1px 0 rgb(0 0 0 / 65%),
-      1px -1px 0 rgb(0 0 0 / 65%),
-      -1px 1px 0 rgb(0 0 0 / 65%),
-      1px 1px 0 rgb(0 0 0 / 65%),
-      0 0 3px rgb(0 0 0 / 60%),
-      0 1px 3px rgb(0 0 0 / 55%);
+      -1px -1px 0 #fff,
+      1px -1px 0 #fff,
+      -1px 1px 0 #fff,
+      1px 1px 0 #fff,
+      0 0 3px rgb(255 255 255 / 90%),
+      0 1px 3px rgb(16 32 58 / 35%);
     pointer-events: auto;
     cursor: pointer;
   }

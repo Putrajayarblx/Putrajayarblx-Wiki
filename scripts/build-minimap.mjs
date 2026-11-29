@@ -35,11 +35,10 @@ const typeCounts = {};
 const pois = raw.pois.map((poi) => {
   const meta = typeMeta[poi.t] ?? { label: 'Point of interest', cat: 'other', glyph: '📍' };
   typeCounts[poi.t] = (typeCounts[poi.t] ?? 0) + 1;
-  const fallback = `${meta.label} ${typeCounts[poi.t]}`;
-  const label = poi.n?.trim() || fallback;
+  const label = poi.n?.trim() || '';
 
   let id = slugify(label);
-  if (!id) id = slugify(meta.label);
+  if (!id) id = `${slugify(meta.label)}-${typeCounts[poi.t]}`;
   let n = 2;
   const base = id;
   while (usedIds.has(id)) id = `${base}-${n++}`;
