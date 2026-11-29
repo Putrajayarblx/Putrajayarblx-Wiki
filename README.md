@@ -45,6 +45,12 @@ sidebar: [
 ]
 ```
 
+## Maintaining the interactive map
+
+The map at `/map/` is generated from the **Minimap Playground** Studio place.
+See [`MAP_UPDATE.md`](./MAP_UPDATE.md) for the full export, rebuild, and
+verification workflow. Agent-specific notes are in [`AGENTS.md`](./AGENTS.md).
+
 ## Layout
 
 | Path | Purpose |

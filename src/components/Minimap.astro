@@ -1080,7 +1080,9 @@ const payload = JSON.stringify({
       const heroWidth = 288;
       const heroHeight = 96;
       const scale = 9;
-      const imageHeight = scale * heroWidth * (1245 / 2400);
+      const mapAspect =
+        (data.bounds.maxZ - data.bounds.minZ) / (data.bounds.maxX - data.bounds.minX);
+      const imageHeight = scale * heroWidth * mapAspect;
       const bgX = ((0.5 - scale * xPct) / (1 - scale)) * 100;
       const bgY = ((0.5 - (imageHeight / heroHeight) * yPct) / (1 - imageHeight / heroHeight)) * 100;
       return `
@@ -2416,7 +2418,10 @@ const payload = JSON.stringify({
     });
 
     const MAP_EXPORT_WIDTH = 2400;
-    const MAP_EXPORT_HEIGHT = 1245;
+    const MAP_EXPORT_HEIGHT = Math.round(
+      MAP_EXPORT_WIDTH *
+        ((data.bounds.maxZ - data.bounds.minZ) / (data.bounds.maxX - data.bounds.minX))
+    );
     const EXPORT_REFERENCE_WIDTH = 1200;
 
     const imageCache = new Map<string, Promise<HTMLImageElement>>();
