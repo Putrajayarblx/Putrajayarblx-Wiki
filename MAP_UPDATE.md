@@ -221,6 +221,33 @@ For a direct comparison, use Studio `screen_capture` with a top-down camera at
 the same coordinates (for example PICC `9278, 1200, -397` looking at
 `9278, -1830, -397`).
 
+## In-game MapSystem tiles
+
+The playable game does **not** read `Workspace.MapRender` at runtime when
+`ReplicatedStorage.MapSystem.MapConfig.RenderMode = "Images"`. It uses
+pre-rendered image tiles instead.
+
+After exporting the parts, the Putrajaya Map Tiles workflow renders them into
+`8192 × 4096` image tiles:
+
+- Use the **Putrajaya Map Tiles** skill and its `scripts/render-map.ps1`.
+- The renderer uses the layer order above, `#A4CE8D` background, 8×4 tiles of
+  1024 px, and 2 px overlap.
+- Its bounds are the wiki bounds padded by 80 and then expanded to a strict
+  2:1 aspect. Do not use the wiki SVG bounds directly for `MapConfig`; use the
+  renderer's `worldMinX` / `worldMinZ` / `worldW` / `worldH`.
+- Upload the 32 tiles in batches of 8 and update
+  `MapSystem.MapConfig.MapImage.Tiles` with the resulting asset ids. Tile keys
+  are `"row_col"` (for example `tile_2_5.png` is row 2, column 5).
+- Keep `WorldMinX`, `WorldMinZ`, `WorldWidth`, and `WorldHeight` in `MapConfig`
+  identical to the renderer output, or pins/routes will be offset.
+- Save the place after editing `MapConfig`. Saving does not publish; the user
+  must publish the place for players to see it.
+- Verify all 32 tile ids load with no `HTTP 502`, and check the minimap and
+  expanded map at PICC, Putra Mosque and Lingkaran Gemilang.
+
+Do not hand-edit or generate replacement tiles outside the renderer.
+
 ## Files involved
 
 ```text

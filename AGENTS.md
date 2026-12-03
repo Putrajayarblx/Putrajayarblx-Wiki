@@ -22,5 +22,8 @@ Quick rules:
   `src/data/minimap.json`.
 - Update the count on both `src/content/docs/map.mdx` and
   `src/content/docs/ms/map.mdx` when the POI total changes.
+- The runtime map lives in `ReplicatedStorage.MapSystem` and uses uploaded
+  image tiles. Follow the Putrajaya Map Tiles workflow after regenerating the
+  wiki map. Keep `MapConfig` bounds matching the tile renderer.
 - Verify PICC is circular, the Putra Mosque water wedge is triangular, labels
   have a white outline, and unnamed stops have no text.
