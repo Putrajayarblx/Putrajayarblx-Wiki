@@ -12,8 +12,9 @@ Quick rules:
 - Export with `scripts/export-minimap.luau` in two MCP calls (`CHUNK="base"`,
   then `CHUNK="other"`). Combine the part arrays and POIs into a raw
   `src/data/minimap.json`, then run `npm run map`.
-- Include every `MapRender` layer: `Urban Area`, `WaterRender`, `MapPier`,
-  `MapBuilding`, `EnterableBuilding`, `Road`, `Highway`.
+- Include every `MapRender` layer: `ParkArea` (below urban), `Urban Area`,
+  `WaterRender`, `BoatRoute`, `MapPier`, `MapBuilding`, `EnterableBuilding`,
+  `Road`, `MainRoad`, `Highway`.
 - Cylinders are circular (`min(Size.Y, Size.Z)` diameter). Wedges and unions
   use raycast-sampled footprints, not bounding boxes.
 - Never generate names for Waypoints with an empty `DisplayName`.

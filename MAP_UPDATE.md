@@ -103,7 +103,7 @@ npm run map
 Check the console line, for example:
 
 ```text
-minimap: 1228 parts, 68 POIs, bounds 15140 x 7854, SVG 183 KB
+minimap: 1280 parts, 96 POIs, bounds 15140 x 7854, SVG 190 KB
 ```
 
 If a new `MapRender` layer name appears, add it to the `layers` table in
@@ -135,16 +135,24 @@ Layer order in `scripts/build-minimap.mjs`:
 
 | Layer | Order | Fill |
 | --- | ---: | --- |
+| `ParkArea` | -1 | `#94BE81` |
 | `Urban Area` | 0 | `#CDCDCD` |
-| `WaterRender` | 1 | `#0C99D5` |
+| `WaterRender` | 1 | `#AAD3DF` |
+| `BoatRoute` | 2 | `#0989CF` |
 | `MapPier` | 2 | `#9FA1AC` |
 | `MapBuilding` | 3 | `#9FA1AC` |
 | `EnterableBuilding` | 4 | `#7996AC` |
 | `Road` | 5 | `#E7E7EC` |
+| `MainRoad` | 6 | `#FFB000` |
 | `Highway` | 6 | `#FFB000` |
 
-Roads and the highway deliberately draw above buildings and piers. Keep that
-order unless you are intentionally changing the map style.
+`ParkArea` **must** stay below `Urban Area`; otherwise green park hulls cut
+rectangular notches through gray urban ground and roundabouts. `BoatRoute`,
+`MainRoad`, and `ParkArea` are easy to miss because they are not part of the
+original four base layers. Roads and highways draw above buildings and piers.
+
+Part colors come from the Studio `Color` property; the table only controls
+z-order and fallback fills.
 
 ## POIs, labels, and categories
 
@@ -199,7 +207,7 @@ Verify on both `/map/` and `/ms/map/`:
 
 - The `All` filter count equals the POI count.
 - The number of visible label spans equals `POIs - unnamed POIs` (currently
-  68 - 14 = 54; the exact numbers will change).
+  96 - 42 = 54; the exact numbers will change).
 - No generated names such as “Bus stop 1” or “Hentian bas 1”.
 - Long labels are at most two lines and are not hidden behind the tool rail.
 - The text outline is white.
@@ -227,8 +235,9 @@ src/content/docs/ms/map.mdx       Malay map page + POI count
 
 ## Common mistakes
 
-- Exporting only `Urban Area`, `WaterRender`, `Road`, `Highway`. Include
-  `MapBuilding`, `EnterableBuilding`, and `MapPier`.
+- Exporting only `Urban Area`, `WaterRender`, `Road`, `Highway`. Include all
+  layers: `ParkArea` (below urban), `BoatRoute`, `MapPier`, `MapBuilding`,
+  `EnterableBuilding`, and `MainRoad`.
 - Treating cylinders as Y × Z ellipses. Use the circular diameter.
 - Treating wedges/unions as boxes. Use raycast footprints.
 - Running `npm run map` on an already augmented file and expecting a fresh

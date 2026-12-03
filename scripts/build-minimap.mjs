@@ -84,12 +84,15 @@ const out = {
 writeFileSync(dataPath, JSON.stringify(out), 'utf8');
 
 const layers = {
+  ParkArea: { order: -1, fill: '#94BE81' },
   'Urban Area': { order: 0, fill: '#CDCDCD' },
-  WaterRender: { order: 1, fill: '#0C99D5' },
+  WaterRender: { order: 1, fill: '#AAD3DF' },
+  BoatRoute: { order: 2, fill: '#0989CF' },
   MapPier: { order: 2, fill: '#9FA1AC' },
   MapBuilding: { order: 3, fill: '#9FA1AC' },
   EnterableBuilding: { order: 4, fill: '#7996AC' },
   Road: { order: 5, fill: '#E7E7EC' },
+  MainRoad: { order: 6, fill: '#FFB000' },
   Highway: { order: 6, fill: '#FFB000' },
 };
 
@@ -112,7 +115,7 @@ const svgParts = [...raw.parts]
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minZ} ${width} ${height}" width="2400" height="${Math.round((2400 * height) / width)}" role="img" aria-labelledby="map-title map-desc">
 <title id="map-title">Putrajaya interactive map</title>
-<desc id="map-desc">Vector map of Putrajaya with grass, water, urban areas, roads, highways, buildings and piers.</desc>
+<desc id="map-desc">Vector map of Putrajaya with grass, water, urban areas, parks, roads, main roads, highways, buildings, piers and boat routes.</desc>
 <rect x="${minX}" y="${minZ}" width="${width}" height="${height}" fill="#A4CE8D"/>
 ${svgParts}
 </svg>
